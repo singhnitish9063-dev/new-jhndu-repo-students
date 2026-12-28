@@ -1,35 +1,49 @@
-name: Terraform Pipeline
+
+name: Infra-pipeline
 
 on:
   push:
     branches:
       - main
-  pull_request:
-    branches:
-      - main
+      - feature/*
+  workflow_dispatch:
 
 jobs:
-  initandvalidatestage:
-    name: Init, Validate and Plan Stage
+  plan_job:
+    name: Terraform Plan
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - name: Cloning code in runner
+        uses: actions/checkout@v4
 
-      - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v2
-        with:
-          terraform_version: 1.7.6
+      - name: Terraform initialization
+        run: terraform init
 
-      - name: Terraform Init
-        run: terraform init -backend-config="resource_group_name=backend-rg" -backend-config="storage_account_name=newstorage0978" -backend-config="container_name=tfstate" -backend-config="key=my_state_file.tfstate"
-        working-directory: ./environments/dev
-
-      - name: Terraform Validate
+      - name: Terraform validation
         run: terraform validate
-        working-directory: ./environments/dev
 
-      - name: Terraform Plan
+      - name: Terraform plan
         run: terraform plan
-        working-directory: ./environments/dev
+
+  apply_job:
+    name: Terraform Apply
+    runs-on: ubuntu-latest
+    needs: plan_job
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Cloning code in runner
+        uses: actions/checkout@v4
+
+      - name: Terraform initialization
+        run: terraform init
+
+      - name: Terraform validation
+        run: terraform validate
+
+      - name: Terraform plan
+        run: terraform plan
+
+      - name: Terraform apply
+        run: terraform apply -auto-approve
