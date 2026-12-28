@@ -10,7 +10,7 @@ on:
 
 jobs:
   initandvalidatestage:
-    name: Init and Validate Stage
+    name: Init, Validate and Plan Stage
     runs-on: ubuntu-latest
 
     steps:
@@ -30,24 +30,6 @@ jobs:
         run: terraform validate
         working-directory: ./environments/dev
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
-
-      - name: Set up Terraform
-        uses: hashicorp/setup-terraform@v2
-        with:
-          terraform_version: 1.7.6
-
-      - name: Terraform Init
-        run: terraform init -backend-config="resource_group_name=backend-rg" -backend-config="storage_account_name=newstorage0978" -backend-config="container_name=tfstate" -backend-config="key=my_state_file.tfstate"
-        working-directory: ./environments/dev
-
-      - name: Terraform Validate
-        run: terraform validate
-        working-directory: ./environments/dev
-
-
-       - name: Terraform Plan
+      - name: Terraform Plan
         run: terraform plan
         working-directory: ./environments/dev
